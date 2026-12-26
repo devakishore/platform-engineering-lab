@@ -1,6 +1,6 @@
 Platform Engineering Lab
 Architecture, Implementation, and Validation
-1. Project Overview
+### 1. Project Overview
 
 This project documents the design and implementation of an enterprise-inspired platform engineering laboratory built on self-hosted infrastructure.
 
@@ -18,7 +18,7 @@ Cloud Foundry migration patterns
 
 The long-term objective is to reproduce and understand enterprise platform capabilities commonly found in managed Kubernetes environments and Cloud Foundry platforms.
 
-2. Infrastructure Foundation
+### 2. Infrastructure Foundation
 
 Virtualization platform: Proxmox VE
 
@@ -150,7 +150,7 @@ flowchart TB
     class GITOPS,CERT platform
 ```
 
-5. Container Networking
+## 5. Container Networking 
 
 Cilium provides Kubernetes networking.
 
@@ -168,7 +168,7 @@ Cilium version: 1.20.6
 
 Cilium L2 announcements remain disabled pending a dedicated service-exposure design.
 
-6. GitOps Platform
+## 6. Gitops Platform
 
 Argo CD has been installed.
 
@@ -186,7 +186,7 @@ All seven components were observed running without container restarts.
 
 GitOps application deployment workflows remain a future implementation milestone.
 
-7. Security and Identity
+## 7. Security and Identity
 
 The platform includes:
 
@@ -199,7 +199,7 @@ Kubernetes node scheduling controls
 A dedicated Korifi worker has been labeled:
 workload=korifi
 
-8. Persistent Storage
+## 8. Persistent Storage
 
 K3s uses the local-path StorageClass.
 
@@ -214,7 +214,7 @@ A 1 GiB test PVC was successfully bound.
 
 The final file read/write validation should be recorded separately when completed.
 
-9. Backup and Disaster Recovery
+## 9. Backup and Disaster Recovery
 
 The K3s control plane uses a SQLite datastore.
 
@@ -234,7 +234,8 @@ Copy backup outside the Proxmox host.
 Verify transferred archive integrity.
 Perform a controlled restoration test.
 Document recovery procedures.
-10. Planned Platform Capabilities
+
+## 10. Planned Platform Capabilities
 Technology	Planned Purpose
 Harbor	Private container registry
 GitHub Actions	CI/CD automation
@@ -245,37 +246,42 @@ Spring Boot	Enterprise application testing
 MongoDB Community	Database platform
 Korifi	Cloud Foundry compatibility testing
 
-11. Application Modernization Objectives
+## 11. Application Modernization Objectives
 
 The platform will support two separate application delivery tracks.
 
-Kubernetes-native applications
-
-### Application Delivery Architecture
+### 11.1 Kubernetes-Native Application Delivery
 
 ```mermaid
 flowchart TD
-    A["GitHub"] --> B["CI Pipeline"]
-    B --> C["Harbor Registry"]
-    C --> D["Argo CD"]
-    D --> E["Kubernetes"]
-    E --> F["Spring Boot"]
-    F --> G["MongoDB"]
-```git s
+    A["GitHub Repository"] --> B["GitHub Actions / CI Pipeline"]
+    B -->|"Build and Push Image"| C["Harbor Registry"]
+    C -.->|"Pull Container Image"| E["Kubernetes / K3s"]
 
-Cloud Foundry migration experiments
+    A -->|"GitOps Manifests"| D["Argo CD"]
+    D -->|"Synchronize Desired State"| E
 
-CF CLI
-  ↓
-Korifi
-  ↓
-Kubernetes
-  ↓
-Application Workloads
+    E --> F["Spring Boot Application"]
+    F -->|"Database Connection"| G["MongoDB"]
+```
 
-These are target architectures, not completed application delivery pipelines.
+### 11.2 Cloud Foundry Migration Experiments
 
-12. Engineering Lessons Learned
+```mermaid
+flowchart TD
+    A["Cloud Foundry CLI"] -->|"cf push"| B["Korifi API"]
+    B --> C["Korifi Controllers"]
+    C --> D["Kubernetes / K3s"]
+    D --> E["Application Workloads"]
+```
+
+### Implementation Status
+
+**These are target architectures, not completed application delivery pipelines.**
+
+The Kubernetes cluster and Argo CD foundation are operational. Harbor, Spring Boot, MongoDB, and Korifi application deployment remain planned milestones.
+
+## 12. Engineering Lessons Learned
 
 Key lessons from the implementation include:
 
