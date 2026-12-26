@@ -43,47 +43,112 @@ Resources: 14 added, 0 changed, 0 destroyed.
 The deployment included seven virtual machines and seven cloud-init configuration resources.
 
 
-3. Virtual Machine Architecture
-VM	Function	vCPU	RAM
-PLT-LNX-01	Linux identity testing	2	2 GB
-PLT-LNX-02	Linux sandbox / Ansible	2	2 GB
-PLT-AUT-01	Automation platform	4	4 GB
-PLT-K3S-01	Kubernetes control plane	4	4 GB
-PLT-K3S-02	Kubernetes worker	4	4 GB
-PLT-K3S-03	Kubernetes worker	4	4 GB
-PLT-K3S-04	Korifi-designated worker	4	4 GB
+### 3. Virtual Machine Architecture
+
+```mermaid
+flowchart TB
+    PVE["PLT-FABRIC-01<br/>Proxmox Hypervisor"]
+    TPL["TPL-DEBIAN12-01<br/>Golden Debian Template"]
+
+    PVE --> TPL
+
+    subgraph LINUX["Linux Administration"]
+        LNX1["PLT-LNX-01<br/>IDN-ADM<br/>2 vCPU | 2 GB RAM"]
+        LNX2["PLT-LNX-02<br/>SAN-ANS<br/>2 vCPU | 2 GB RAM"]
+    end
+
+    subgraph AUTOMATION["Platform Automation"]
+        AUT["PLT-AUT-01<br/>AUT-RUN<br/>4 vCPU | 4 GB RAM"]
+    end
+
+    subgraph KUBERNETES["K3s Kubernetes Cluster"]
+        K3S1["PLT-K3S-01<br/>KUB-CTR<br/>Control Plane"]
+        K3S2["PLT-K3S-02<br/>KUB-WR1<br/>General Worker"]
+        K3S3["PLT-K3S-03<br/>KUB-WR2<br/>General Worker"]
+        K3S4["PLT-K3S-04<br/>KUB-KRF1<br/>Korifi Worker"]
+    end
+
+    TPL --> LNX1
+    TPL --> LNX2
+    TPL --> AUT
+    TPL --> K3S1
+    TPL --> K3S2
+    TPL --> K3S3
+    TPL --> K3S4
+
+    K3S1 --- K3S2
+    K3S1 --- K3S3
+    K3S1 --- K3S4
+
+    classDef hypervisor fill:#1F2937,color:#FFFFFF,stroke:#374151
+    classDef template fill:#64748B,color:#FFFFFF,stroke:#475569
+    classDef linux fill:#16A34A,color:#FFFFFF,stroke:#15803D
+    classDef automation fill:#7C3AED,color:#FFFFFF,stroke:#6D28D9
+    classDef kubernetes fill:#2563EB,color:#FFFFFF,stroke:#1D4ED8
+    classDef korifi fill:#EA580C,color:#FFFFFF,stroke:#C2410C
+
+    class PVE hypervisor
+    class TPL template
+    class LNX1,LNX2 linux
+    class AUT automation
+    class K3S1,K3S2,K3S3 kubernetes
+    class K3S4 korifi
+```
 
 Additional infrastructure includes identity management, engineering, and AI platform services.
 
-4. Kubernetes Platform
+## 4. Kubernetes Platform
 
-A four-node K3s cluster has been deployed using Debian 12 virtual machines.
+```mermaid
+flowchart TB
+    AUT["PLT-AUT-01<br/>Platform Automation<br/>kubectl / Helm / GitOps Management"]
 
-Kubernetes version: v1.37.4+k3s1
+    subgraph CLUSTER["K3s Kubernetes Cluster | v1.37.4+k3s1"]
+        direction TB
 
-Container runtime: containerd
+        CP["PLT-K3S-01<br/>KUB-CTR<br/>Control Plane<br/>"]
 
-Container networking: Cilium
+        subgraph WORKERS["Kubernetes Worker Nodes"]
+            direction LR
+            W1["PLT-K3S-02<br/>KUB-WR1<br/>"]
+            W2["PLT-K3S-03<br/>KUB-WR2<br/>"]
+        end
 
-Ingress controller: Traefik
+        subgraph KORIFI["Korifi Migration Workload"]
+            KRF["PLT-K3S-04<br/>KUB-KRF1<br/>"]
+        end
 
-Cluster architecture:
+        CNI["Cilium CNI<br/>eBPF Networking"]
+        OBS["Hubble Relay + UI<br/>Network Observability"]
+        ING["Traefik<br/>Ingress Controller"]
+        GITOPS["Argo CD<br/>GitOps Controller"]
+        CERT["cert-manager<br/>Certificate Management"]
 
-K3s Cluster
-│
-├── PLT-K3S-01
-│   └── Control Plane
-│
-├── PLT-K3S-02
-│   └── General Worker
-│
-├── PLT-K3S-03
-│   └── General Worker
-│
-└── PLT-K3S-04
-    └── Korifi-Designated Worker
+        CP --> W1
+        CP --> W2
+        CP --> KRF
 
-All four nodes were validated as Ready.
+        CNI --- OBS
+        CNI --- ING
+        GITOPS --- CERT
+    end
+
+    AUT -->|"Kubernetes API"| CP
+
+    classDef automation fill:#7C3AED,color:#FFFFFF,stroke:#6D28D9
+    classDef control fill:#1D4ED8,color:#FFFFFF,stroke:#1E40AF
+    classDef worker fill:#2563EB,color:#FFFFFF,stroke:#1D4ED8
+    classDef korifi fill:#EA580C,color:#FFFFFF,stroke:#C2410C
+    classDef networking fill:#0891B2,color:#FFFFFF,stroke:#0E7490
+    classDef platform fill:#16A34A,color:#FFFFFF,stroke:#15803D
+
+    class AUT automation
+    class CP control
+    class W1,W2 worker
+    class KRF korifi
+    class CNI,OBS,ING networking
+    class GITOPS,CERT platform
+```
 
 5. Container Networking
 
@@ -196,7 +261,7 @@ flowchart TD
     D --> E["Kubernetes"]
     E --> F["Spring Boot"]
     F --> G["MongoDB"]
-```
+```git s
 
 Cloud Foundry migration experiments
 
