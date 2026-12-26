@@ -186,19 +186,17 @@ The platform will support two separate application delivery tracks.
 
 Kubernetes-native applications
 
-GitHub
-  ↓
-CI Pipeline
-  ↓
-Harbor
-  ↓
-Argo CD
-  ↓
-Kubernetes
-  ↓
-Spring Boot
-  ↓
-MongoDB
+### Application Delivery Architecture
+
+```mermaid
+flowchart TD
+    A["GitHub"] --> B["CI Pipeline"]
+    B --> C["Harbor Registry"]
+    C --> D["Argo CD"]
+    D --> E["Kubernetes"]
+    E --> F["Spring Boot"]
+    F --> G["MongoDB"]
+```
 
 Cloud Foundry migration experiments
 
