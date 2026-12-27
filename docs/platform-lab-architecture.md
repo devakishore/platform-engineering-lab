@@ -293,3 +293,13 @@ Kubernetes node readiness does not automatically validate application networking
 StorageClass availability must be distinguished from actual persistent volume provisioning.
 Node labels and taints must be paired with application scheduling rules.
 Infrastructure backups must include recovery-critical credentials and be stored outside the infrastructure being protected.
+
+### 13. Disaster Recovery Validation
+
+- [x] K3s SQLite datastore backup created
+- [x] K3s server token included
+- [x] Backup transferred to engineering workstation
+- [x] Backup copied outside Proxmox infrastructure
+- [x] SHA-256 checksum verified
+- [x] Backup archive integrity validated
+- [ ] Isolated K3s datastore restoration tested
