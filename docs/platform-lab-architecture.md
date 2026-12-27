@@ -236,15 +236,21 @@ Perform a controlled restoration test.
 Document recovery procedures.
 
 ## 10. Planned Platform Capabilities
-Technology	Planned Purpose
-Harbor	Private container registry
-GitHub Actions	CI/CD automation
-Temporal	Workflow orchestration
-HashiCorp Vault	Secrets management
-Prometheus + Grafana	Monitoring
-Spring Boot	Enterprise application testing
-MongoDB Community	Database platform
-Korifi	Cloud Foundry compatibility testing
+
+The following technologies are planned for future implementation.
+
+| Technology | Planned Purpose |
+|---|---|
+| Harbor | Private container registry |
+| GitHub Actions | CI/CD automation |
+| Temporal | Workflow orchestration |
+| HashiCorp Vault | Secrets management |
+| Prometheus + Grafana | Monitoring and observability |
+| Spring Boot | Enterprise application testing |
+| MongoDB Community | Database platform |
+| Korifi | Cloud Foundry compatibility testing |
+
+**Status:** Planned. These components are not yet fully implemented.
 
 ## 11. Application Modernization Objectives
 
