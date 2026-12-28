@@ -3,7 +3,7 @@
 
 This document captures the architectural decisions, trade-offs,
 and engineering lessons learned while building an enterprise-inspired
-platform engineering laboratory.
+platform engineering lab.
 
 The objective is not simply to deploy technologies, but to understand
 their operational characteristics, architectural implications,
@@ -19,7 +19,7 @@ and suitability for enterprise environments.
 
 - Lower infrastructure overhead.
 - Simplified Kubernetes installation and lifecycle management.
-- Suitable for resource-constrained laboratory environments.
+- Suitable for resource-constrained lab environments.
 - Supports standard Kubernetes workloads and APIs.
 - Allows greater focus on networking, GitOps, automation,
   and application modernization.
